@@ -99,6 +99,8 @@
   .stop .dot { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
     font-size: 12px; font-weight: 900; background: var(--sg-blue-tint); color: var(--sg-blue); position: relative; z-index: 1; }
   .stop .dot.home { background: var(--sg-primary); color: var(--sg-on-primary); }
+  .stop .dot.pt { background: var(--sg-amber-tint, #FFF4DD); color: var(--sg-amber, #8A5A00); box-shadow: inset 0 0 0 1.5px currentColor; }
+  .stop .dot.pt svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .stop .dot.home svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .route::before { content: ''; position: absolute; left: 17px; top: 14px; bottom: 14px; width: 2px; background: var(--sg-hair); }
   .stop .fixed { flex: 1; font-size: 15px; font-weight: 800; padding: 12px 0; }
@@ -257,7 +259,8 @@
 
       <div class="card">
         <div class="card-label"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg> 経路</div>
-        <p class="hint">いつもの日は稼働場所を1つ選ぶだけ。別の現場にも回った日は「経由地を追加」で足してください。</p>
+        <p class="hint">いつもの日は稼働場所を1つ選ぶだけ。別の現場にも回った日は「経由地を追加」で足してください。<br>
+          ホテルから出た日・ホテルに泊まった日は、<b>出発</b>や<b>帰り</b>でホテル（場所）を選べます。</p>
         <div class="route" id="route"></div>
       </div>
 
@@ -361,12 +364,14 @@
   var OLD_PAGE = 'index.html';
   var WEEK = ['日', '月', '火', '水', '木', '金', '土'];
   var HOME_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/></svg>';
+  var BED_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/></svg>';
 
   var me = null, name = '', ym = '', minYm = '', maxYm = '';
   var month = null;              // listMonth の結果
   var picked = {};               // 選んでいる日 { 1: true }
   var stops = [''];              // 自宅と自宅のあいだの行き先（場所ID）
-  var startHome = '', endHome = '';   // 出発・帰りの自宅のID（'' はいつもの自宅）
+  // 出発・帰り：'' はいつもの自宅、'home:ID' はその自宅、それ以外は場所のID（ホテルから出た日・ホテルに泊まった日など）
+  var startHome = '', endHome = '';
   var highway = false;
   var preview = null, previewSeq = 0, previewTimer = 0;
   var saving = false, sheetStopIndex = -1;
@@ -737,16 +742,25 @@
   }
   function homeById(id) { return (me.homes || []).filter(function (h) { return h.id === id; })[0] || null; }
   function mainHome() { return (me.homes || []).filter(function (h) { return h.main; })[0] || (me.homes || [])[0] || null; }
+  // 出発・帰りを選ぶ：自宅（いつも・ほかの自宅）と、登録した場所（ホテルなど）
+  function isHomePt(v) { return !v || v.indexOf('home:') === 0; }
+  function ptOk(v) { return !v || (v.indexOf('home:') === 0 ? !!homeById(v.slice(5)) : me.places.some(function (p) { return p.id === v; })); }
   function homeRow(which) {
     var cur = which === 'end' ? endHome : startHome, main = mainHome();
     var label = which === 'end' ? '帰り' : '出発';
-    if ((me.homes || []).length < 2) return '<div class="stop"><span class="dot home">' + HOME_SVG + '</span><div class="fixed">' + esc(main ? main.label : '自宅') + '<small>' + label + '</small></div></div>';
-    return '<div class="stop"><span class="dot home">' + HOME_SVG + '</span><select class="home-sel" data-which="' + which + '" aria-label="' + label + 'の自宅">'
-      + me.homes.map(function (h) { return '<option value="' + esc(h.id) + '"' + ((cur || main.id) === h.id ? ' selected' : '') + '>' + esc(h.label) + '（' + label + '）' + (h.main ? '・いつも' : '') + '</option>'; }).join('') + '</select></div>';
+    var html = '<optgroup label="自宅">' + (me.homes || []).map(function (h) {
+      var v = h.main || (main && h.id === main.id) ? '' : 'home:' + h.id;
+      return '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(h.label) + '（' + label + '）' + (h.main ? '・いつも' : '') + '</option>';
+    }).join('');
+    if (!(me.homes || []).length) html += '<option value=""' + (cur ? '' : ' selected') + '>自宅（' + label + '）</option>';
+    html += '</optgroup><optgroup label="ホテル・場所から' + (which === 'end' ? '（泊まった日）' : '（ホテルから出た日）') + '">'
+      + me.places.map(function (p) { return '<option value="' + esc(p.id) + '"' + (cur === p.id ? ' selected' : '') + '>' + esc(p.name) + '（' + label + '）</option>'; }).join('')
+      + '<option value="__new">＋ ホテルなど新しい場所を登録…</option></optgroup>';
+    return '<div class="stop"><span class="dot ' + (isHomePt(cur) ? 'home">' + HOME_SVG : 'pt">' + BED_SVG) + '</span><select class="home-sel" data-which="' + which + '" aria-label="' + label + 'の場所">' + html + '</select></div>';
   }
   function renderRoute() {
-    if (startHome && !homeById(startHome)) startHome = '';
-    if (endHome && !homeById(endHome)) endHome = '';
+    if (!ptOk(startHome)) startHome = '';
+    if (!ptOk(endHome)) endHome = '';
     var html = homeRow('start');
     stops.forEach(function (s, i) {
       html += '<div class="stop"><span class="dot">' + (i + 1) + '</span><select data-i="' + i + '" aria-label="' + (i === 0 ? '稼働場所' : '経由地' + i) + '">' + placeOptions(s) + '</select>'
@@ -761,9 +775,10 @@
   $('route').addEventListener('change', function (e) {
     var s = e.target.closest('select'); if (!s) return;
     if (s.classList.contains('home-sel')) {
-      var v = s.value === (mainHome() || {}).id ? '' : s.value;
-      if (s.getAttribute('data-which') === 'start') {
-        if (endHome === startHome) endHome = v;   // 帰りが出発と同じだったら、帰りもそろえる
+      var v = s.value, which = s.getAttribute('data-which');
+      if (v === '__new') { s.value = which === 'start' ? startHome : endHome; openSheet(which); return; }
+      if (which === 'start') {
+        if (endHome === startHome && isHomePt(startHome) && isHomePt(v)) endHome = v;   // 帰りが出発と同じ自宅だったら、帰りもそろえる（ホテルのときはそろえない）
         startHome = v;
       } else endHome = v;
       renderRoute(); setMsg('save-msg', ''); updateCalc();
@@ -846,16 +861,20 @@
   function amountsOk() {
     return ['toll', 'parking'].every(function (id) { var n = amount(id); return isFinite(n) && n >= 0 && Math.floor(n) === n && n <= 100000; });
   }
-  function homeStop(id) { return id ? 'home:' + id : 'home'; }
+  function homeStop(v) { return v || 'home'; }
   function routeStops() { return [homeStop(startHome)].concat(stops).concat([homeStop(endHome)]); }
-  function routeReady() { return me.homeSet && stops.length && stops.every(function (s) { return !!s; }) && !stops.some(function (s, i) { return i && s === stops[i - 1]; }); }
+  function routeReady() {
+    if (!me.homeSet || !stops.length || !stops.every(function (s) { return !!s; })) return false;
+    var all = routeStops();
+    return !all.some(function (s, i) { return i && s === all[i - 1]; });   // 同じ場所が続かない（ホテル → 同じホテル など）
+  }
 
   function updateCalc() {
     preview = null;
     clearTimeout(previewTimer);
     if (!me.homeSet) { drawCalc('先に「自宅と場所」で自宅を登録してください。', 'wait'); return; }
     if (!stops.every(function (s) { return !!s; })) { drawCalc('稼働場所を選ぶと、距離と金額がここに出ます。', 'wait'); return; }
-    if (!routeReady()) { drawCalc('同じ場所が続いています。経由地を選び直してください。', 'err'); return; }
+    if (!routeReady()) { drawCalc('同じ場所が続いています。経由地や出発・帰りを選び直してください。', 'err'); return; }
     drawCalc('距離を計算しています…', 'wait');
     var seq = ++previewSeq, st = routeStops(), hw = highway;
     previewTimer = setTimeout(function () {
@@ -1021,9 +1040,12 @@
     // 直す：入力画面にその日の内容を入れる（場所は今の一覧から名前で探す）
     picked = {}; picked[Number(e.date.slice(8))] = true;
     var missing = [];
-    function homeIdOf(label) {
+    function homeIdOf(label) {   // 出発・帰り：自宅の名前なら自宅、場所の名前ならその場所
       var h = (me.homes || []).filter(function (x) { return x.label === label; })[0];
-      return h && !h.main ? h.id : '';
+      if (h) return h.main ? '' : 'home:' + h.id;
+      var p = me.places.filter(function (x) { return x.name === label; })[0];
+      if (p) return p.id;
+      missing.push(label); return '';
     }
     startHome = homeIdOf(e.stops[0]); endHome = homeIdOf(e.stops[e.stops.length - 1]);
     stops = e.stops.slice(1, -1).map(function (n) {
@@ -1238,11 +1260,14 @@
   });
 
   // 入力画面から開く「場所を登録」
-  function openSheet(i) {
+  function openSheet(i) {   // i：経由地の番号、または 'start'・'end'（出発・帰りにホテルなどを登録するとき）
     sheetStopIndex = i;
     $('sheet').hidden = false;
     placeForm($('sheet-body'), null, function (added) {
-      if (added && sheetStopIndex >= 0) { stops[sheetStopIndex] = added.id; renderRoute(); updateCalc(); }
+      if (added && sheetStopIndex === 'start') startHome = added.id;
+      else if (added && sheetStopIndex === 'end') endHome = added.id;
+      else if (added && sheetStopIndex >= 0) stops[sheetStopIndex] = added.id;
+      if (added) { renderRoute(); updateCalc(); }
       closeSheet();
     }, closeSheet);
   }
