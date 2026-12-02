@@ -372,6 +372,9 @@
   var stops = [''];              // 自宅と自宅のあいだの行き先（場所ID）
   // 出発・帰り：'' はいつもの自宅、'home:ID' はその自宅、それ以外は場所のID（ホテルから出た日・ホテルに泊まった日など）
   var startHome = '', endHome = '';
+  // みんなの状況で入れてもらったホテル（日報の GAS。本人の分だけ）。出発・帰りの選びと、泊まる日の出発・帰りに使う
+  var NIPPOU_API = 'https://script.google.com/macros/s/AKfycbwEclDIdJiNgdXOmveRvT-BJOVWc6FwyrpxWNrqHs1DB9xgx9Ijuix0qqQ5KyG-XlkF7w/exec';
+  var myHotels = [];
   var highway = false;
   var preview = null, previewSeq = 0, previewTimer = 0;
   var saving = false, sheetStopIndex = -1;
@@ -457,6 +460,7 @@
     }
     loadMonth();
     loadShift();
+    loadHotels();
     call('init', {}, { retry: true }).then(function (d) {
       SiegNav.cacheSet(ckey('init'), d);
       initFresh = true;
@@ -731,7 +735,7 @@
     var d = Number(b.getAttribute('data-d'));
     if (picked[d]) delete picked[d]; else picked[d] = true;
     setMsg('save-msg', '');
-    renderCal(); updateCalc();
+    renderCal(); updateCalc(); autoHotel();
   });
 
   // ── 経路 ──
@@ -742,6 +746,47 @@
   }
   function homeById(id) { return (me.homes || []).filter(function (h) { return h.id === id; })[0] || null; }
   function mainHome() { return (me.homes || []).filter(function (h) { return h.main; })[0] || (me.homes || [])[0] || null; }
+  // ── 予約されたホテル ──
+  function hotelPlaceName(b) { return String(b.name || '').slice(0, 30); }
+  function hotelSpan(b) { var d = new Date(b.date + 'T12:00:00'); return (d.getMonth() + 1) + '/' + d.getDate() + '〜' + b.nights + '泊'; }
+  function ymdAdd(ymd, n) { var d = new Date(ymd + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  // ホテルを自分の「場所」にする（もう同じ名前があればそれ）。場所のIDを返す
+  function hotelPlace(b) {
+    var have = me.places.filter(function (p) { return p.name === hotelPlaceName(b); })[0];
+    if (have) return Promise.resolve(have.id);
+    return call('savePlace', { id: '', placeName: hotelPlaceName(b), address: b.address }).then(function (places) {
+      me.places = places; SiegNav.cacheSet(ckey('init'), me); renderPlaces();
+      var p = places.filter(function (x) { return x.name === hotelPlaceName(b); })[0];
+      if (!p) throw new Error('ホテルを場所に入れられませんでした');
+      return p.id;
+    }).catch(function (e) { throw new Error('「' + b.name + '」を場所に入れられませんでした：' + e.message); });
+  }
+  function loadHotels() {
+    if (!name || !window.GasClient) return;
+    GasClient.get(NIPPOU_API, { action: 'myHotels', name: name }).then(function (r) {
+      if (!r || !r.ok) return;
+      myHotels = r.hotels || [];
+      if (me) { renderRoute(); autoHotel(); }
+    }).catch(function () {});
+  }
+  // 選んだ日がホテル泊の日なら、出発・帰りにホテルを入れる（出発・帰りを自分で変えていないときだけ）
+  //   前の夜にホテル → 出発がホテル ／ その夜にホテル → 帰りがホテル
+  function autoHotel() {
+    var days = Object.keys(picked);
+    if (days.length !== 1 || startHome || endHome || !myHotels.length) return;
+    var ymd = ym + '-' + ('0' + days[0]).slice(-2), prev = ymdAdd(ymd, -1);
+    var stay = function (d) { return myHotels.filter(function (b) { return b.date <= d && d < b.out; })[0]; };
+    var from = stay(prev), to = stay(ymd);
+    if (!from && !to) return;
+    var want = ymd;
+    Promise.all([from ? hotelPlace(from) : '', to ? hotelPlace(to) : '']).then(function (ids) {
+      if (Object.keys(picked).length !== 1 || !picked[Number(want.slice(8))] || startHome || endHome) return;   // そのあいだに選び直した
+      startHome = ids[0]; endHome = ids[1];
+      renderRoute(); updateCalc();
+      setMsg('save-msg', 'ホテル泊の日なので、' + [from ? '出発' : '', to ? '帰り' : ''].filter(String).join('と') + 'に「' + (from || to).name + '」を入れました。違うときは選び直してください。', 'info');
+    }).catch(function (e) { setMsg('save-msg', e.message, 'ng'); });
+  }
+
   // 出発・帰りを選ぶ：自宅（いつも・ほかの自宅）と、登録した場所（ホテルなど）
   function isHomePt(v) { return !v || v.indexOf('home:') === 0; }
   function ptOk(v) { return !v || (v.indexOf('home:') === 0 ? !!homeById(v.slice(5)) : me.places.some(function (p) { return p.id === v; })); }
@@ -753,6 +798,9 @@
       return '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(h.label) + '（' + label + '）' + (h.main ? '・いつも' : '') + '</option>';
     }).join('');
     if (!(me.homes || []).length) html += '<option value=""' + (cur ? '' : ' selected') + '>自宅（' + label + '）</option>';
+    var booked = myHotels.filter(function (b) { return !me.places.some(function (p) { return p.name === hotelPlaceName(b); }); });
+    if (booked.length) html += '</optgroup><optgroup label="予約されたホテル">' + booked.map(function (b) {
+      return '<option value="hotel:' + esc(b.id) + '">' + esc(b.name) + '（' + label + '・' + esc(hotelSpan(b)) + '）</option>'; }).join('');
     html += '</optgroup><optgroup label="ホテル・場所から' + (which === 'end' ? '（泊まった日）' : '（ホテルから出た日）') + '">'
       + me.places.map(function (p) { return '<option value="' + esc(p.id) + '"' + (cur === p.id ? ' selected' : '') + '>' + esc(p.name) + '（' + label + '）</option>'; }).join('')
       + '<option value="__new">＋ ホテルなど新しい場所を登録…</option></optgroup>';
@@ -777,6 +825,13 @@
     if (s.classList.contains('home-sel')) {
       var v = s.value, which = s.getAttribute('data-which');
       if (v === '__new') { s.value = which === 'start' ? startHome : endHome; openSheet(which); return; }
+      if (v.indexOf('hotel:') === 0) {   // 予約されたホテル：自分の場所に入れてから選ぶ（住所は入れてもらったもの）
+        var hb = myHotels.filter(function (b) { return 'hotel:' + b.id === v; })[0];
+        s.value = which === 'start' ? startHome : endHome; s.disabled = true;
+        hotelPlace(hb).then(function (pid) { if (which === 'start') startHome = pid; else endHome = pid; renderRoute(); setMsg('save-msg', ''); updateCalc(); })
+          .catch(function (e) { s.disabled = false; setMsg('save-msg', e.message, 'ng'); });
+        return;
+      }
       if (which === 'start') {
         if (endHome === startHome && isHomePt(startHome) && isHomePt(v)) endHome = v;   // 帰りが出発と同じ自宅だったら、帰りもそろえる（ホテルのときはそろえない）
         startHome = v;
