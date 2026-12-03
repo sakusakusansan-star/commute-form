@@ -259,7 +259,8 @@
 
       <div class="card">
         <div class="card-label"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg> 経路</div>
-        <details class="hint sg-tip"><summary>ふだんは稼働場所を1つ選ぶだけ</summary><div>別の現場にも回った日は「経由地を追加」。ホテルから出た日・泊まった日は、<b>出発</b>や<b>帰り</b>でホテルを選べます。</div></details>
+        <p class="hint">いつもの日は稼働場所を1つ選ぶだけ。別の現場にも回った日は「経由地を追加」で足してください。<br>
+          ホテルから出た日・ホテルに泊まった日は、<b>出発</b>や<b>帰り</b>でホテル（場所）を選べます。</p>
         <div class="route" id="route"></div>
       </div>
 
@@ -297,14 +298,14 @@
       <div class="card"><div class="card-label"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg> 入力した日</div><div class="msg" id="list-msg" style="margin:0 0 8px"></div><div id="entries"><div class="empty">読み込み中…</div></div></div>
       <div class="card">
         <div class="card-label"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg> ETCの利用明細（月に1回）</div>
-        <p class="hint">ETCの高速代は、領収書の代わりに利用明細（PDFか画像）を足してください。</p>
+        <p class="hint">ETCで払った高速代は、領収書の代わりにETCの利用明細（PDFかスクリーンショット）をここに足してください。</p>
         <div class="attach" style="margin:0"><ul id="etc-list"></ul></div>
         <label class="btn-attach" for="etc-add" style="margin-top:8px">＋ ETCの利用明細を追加</label><input type="file" id="etc-add" accept="application/pdf,image/*" multiple hidden>
         <div class="msg" id="etc-msg"></div>
       </div>
       <div class="card">
         <div class="card-label"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg> 月末の提出（PDF）</div>
-        <p class="hint">稼働費をPDFにしてドライブに保存します。領収書・ETC明細は同じ月のフォルダに入っています。</p>
+        <p class="hint">この月の稼働費をPDFにしてGoogleドライブに保存します。領収書とETCの明細は、送った時点で同じ月のフォルダに入っています。</p>
         <button type="button" class="btn wide" id="btn-pdf"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg> PDFをGoogleドライブへ保存</button>
         <div class="msg" id="pdf-msg"></div>
       </div>
@@ -319,14 +320,14 @@
       </div>
       <div class="card">
         <div class="card-label"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg> 稼働場所</div>
-        <p class="hint">よく行く店や現場を登録すると、入力で選べます（住所でも店名でも探せます）。</p>
+        <p class="hint">よく行く店や現場を登録しておくと、入力のときに選べます。住所でも店の名前（例：イオン大牟田）でも探せます。</p>
         <div id="place-list"></div>
         <button type="button" class="btn sub wide" id="btn-add-place" style="margin-top:10px;">＋ 場所を登録</button>
         <div id="place-add"></div>
       </div>
       <div class="card">
         <div class="card-label"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg> 氏名（PDFに載ります）</div>
-        <div class="finder-row"><input type="text" id="full-name" maxlength="30" placeholder="例：鈴木 太郎" autocomplete="name"><button type="button" class="btn" id="btn-full-name">保存する</button></div>
+        <div class="finder-row"><input type="text" id="full-name" maxlength="30" placeholder="例：鈴木 太郎" autocomplete="name"><button type="button" class="btn" id="btn-full-name">保存</button></div>
         <div class="msg" id="full-name-msg"></div>
       </div>
     </section>
@@ -1201,14 +1202,14 @@
       return;
     }
     var many = me.homes.length > 1;
-    box.innerHTML = '<p class="hint">' + (many ? '出発と帰りの自宅を選べます。よく使う方を「いつも」にすると最初から選ばれます。'
-        : '自宅が2つある人（実家とアパートなど）は「自宅をもう1つ登録」で足せます。') + '</p>'
+    box.innerHTML = '<p class="hint">' + (many ? '入力のときに、出発と帰りの自宅を選べます。ふだん使う自宅を「いつも」にしておくと、最初から選ばれています。'
+        : '実家とアパートなど、行き来する自宅がある人は「自宅をもう1つ登録」で足せます。入力のときに選べるようになります。') + '</p>'
       + me.homes.map(function (h) {
         return '<div class="place" data-hid="' + esc(h.id) + '"><div class="n">' + esc(h.label) + (h.main && many ? ' <span class="badge">いつも</span>' : '') + '</div>'
           + '<div class="ad">' + esc(h.masked) + '（番地はここには出しません）</div>'
           + '<div class="acts"><button type="button" class="btn sub" data-hedit="' + esc(h.id) + '">直す</button>'
           + (many && !h.main ? '<button type="button" class="btn sub" data-hmain="' + esc(h.id) + '">いつもにする</button>' : '')
-          + (many ? '<button type="button" class="btn danger" data-hdel="' + esc(h.id) + '">消す</button>' : '') + '</div><div class="hedit"></div></div>';
+          + (many ? '<button type="button" class="btn danger" data-hdel="' + esc(h.id) + '">削除</button>' : '') + '</div><div class="hedit"></div></div>';
       }).join('')
       + (me.homes.length < (me.maxHomes || 3) ? '<button type="button" class="btn sub wide" id="home-add-btn" style="margin-top:10px">＋ 自宅をもう1つ登録（実家など）</button>' : '')
       + '<div id="home-add"></div><div class="msg" id="home-msg"></div>';
@@ -1261,7 +1262,7 @@
     var list = $('place-list');
     list.innerHTML = me.places.length ? me.places.map(function (p) {
       return '<div class="place" data-id="' + esc(p.id) + '"><div class="n">' + esc(p.name) + '</div><div class="ad">' + esc(p.address) + '</div>'
-        + '<div class="acts"><button type="button" class="btn sub" data-pedit="' + esc(p.id) + '">直す</button><button type="button" class="btn danger" data-pdel="' + esc(p.id) + '">消す</button></div><div class="pedit"></div></div>';
+        + '<div class="acts"><button type="button" class="btn sub" data-pedit="' + esc(p.id) + '">直す</button><button type="button" class="btn danger" data-pdel="' + esc(p.id) + '">削除</button></div><div class="pedit"></div></div>';
     }).join('') : SiegNav.empty('まだ登録がありません', '下の「＋ 場所を登録」から、よく行く店や現場を入れてください');
   }
   function placeForm(box, p, onDone, onCancel) {
