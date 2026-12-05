@@ -361,6 +361,12 @@
   var R = window.SiegRoster;
   var API = window.PARTNER_COMMUTE_API_OVERRIDE || (R && R.commutePartnerApi) || '';
   var OLD_PAGE = 'index.html';
+  // アドレスを書き換えるときも残すもの：みんなの状況の締めチェックから開いたときの月（ym）と戻り先（back）。開き直しても同じになる
+  var KEEP_Q = (function () {
+    var q = new URLSearchParams(location.search), out = '';
+    ['ym', 'back'].forEach(function (k) { var v = q.get(k); if (v) out += '&' + k + '=' + encodeURIComponent(v); });
+    return out;
+  })();
   var WEEK = ['日', '月', '火', '水', '木', '金', '土'];
   var HOME_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/></svg>';
   var BED_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/></svg>';
@@ -383,6 +389,8 @@
   function km(n) { return (Math.round(Number(n) * 10) / 10).toFixed(1) + 'km'; }
   function ymOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
   function addMonth(s, n) { var d = new Date(Number(s.slice(0, 4)), Number(s.slice(5)) - 1 + n, 1); return ymOf(d); }
+  // 送ったあとの「戻る」：ふだんはポータル、みんなの状況の締めチェックから開いたときは、みんなの状況（古い sieg-nav.js が残っていてもポータル）
+  function backItem() { var b = SiegNav.backTo ? SiegNav.backTo() : { label: 'ポータル', href: SiegNav.portalUrl }; return { label: b.label + 'へ戻る', href: b.href }; }
   function ymLabel(s) { return Number(s.slice(0, 4)) + '年' + Number(s.slice(5)) + '月'; }
   function dayText(date) { var d = new Date(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8))); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + WEEK[d.getDay()] + '）'; }
   function setMsg(el, text, kind) { el = typeof el === 'string' ? $(el) : el; el.classList.remove('ok', 'ng', 'info'); if (kind) el.classList.add(kind); el.textContent = text || ''; }
@@ -427,6 +435,9 @@
     if (!API) { $('state').textContent = 'この画面はただいま準備中です（Google側の設定が終わると使えます）。'; return; }
     // 前回の内容があれば、すぐ出す（裏で最新を読んで置き換える。送信は最新を読み終えてから）
     var now = ymOf(new Date()), booted = false, cachedJson = '';
+    // みんなの状況の締めチェックから開いたときは、その月で開く（?ym=2026-11。開ける月より前なら、いつもの月）
+    var askYm = new URLSearchParams(location.search).get('ym') || '';
+    var first = /^\d{4}-\d{2}$/.test(askYm) && askYm <= addMonth(now, 1) ? askYm : now;
     function boot(d) {
       me = d;
       minYm = me.from || addMonth(now, -3);
@@ -449,13 +460,13 @@
     var cached = SiegNav.cacheGet(ckey('init'));
     if (cached && cached.places && cached.homes) {
       cachedJson = JSON.stringify(cached);
-      ym = now;
-      var cm = SiegNav.cacheGet(ckey('month')), cs = SiegNav.cacheGet(ckey('shift'));
-      if (cm && cm.ym === now && (!cached.from || cached.from <= now)) month = cm.data;
-      if (cs && cs.ym === now) { shifts = {}; shifts[now] = cs.days || {}; shiftHotel[now] = cs.hot || {}; }
+      ym = first;
+      var cm = SiegNav.cacheGet(ckey('month')), cs = SiegNav.cacheGet(ckey('shift'));   // 端末に残しているのは今月の分だけ
+      if (cm && cm.ym === ym && (!cached.from || cached.from <= ym)) month = cm.data;
+      if (cs && cs.ym === ym) { shifts = {}; shifts[ym] = cs.days || {}; shiftHotel[ym] = cs.hot || {}; }
       boot(cached);
     } else {
-      ym = now;   // 基本情報を待たずに、今月の一覧とシフトを同時に読みにいく
+      ym = first;   // 基本情報を待たずに、その月の一覧とシフトを同時に読みにいく
     }
     loadMonth();
     loadShift();
@@ -997,7 +1008,7 @@
         setMsg('save-msg', '');
         // 送ったあと：どのツールも同じ形で知らせる（次にやることを並べる）
         SiegNav.done({ title: '送信しました', sub: d.saved + '日分　' + d.route.text + (items.length ? '\n領収書' + items.length + '枚も保存しました' : ''), next: [
-          { label: '続けて入力する', value: 'more' }, { label: '一覧を見る', value: 'list' }, { label: 'ポータルへ戻る', href: SiegNav.portalUrl }
+          { label: '続けて入力する', value: 'more' }, { label: '一覧を見る', value: 'list' }, backItem()
         ] }).then(function (v) { if (v === 'list') switchTab('list'); });
       }, function (e) {
         setMsg('save-msg', '入力は送信しました。' + e.message + '　「一覧・提出」のその日から足し直せます。', 'ng');
@@ -1348,7 +1359,7 @@
     });
     $('actionbar').hidden = t !== 'input';
     document.body.classList.toggle('has-actionbar', t === 'input');
-    try { history.replaceState(null, '', location.pathname + '?staff=' + encodeURIComponent(name) + (t === 'input' ? '' : '&tab=' + t)); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + '?staff=' + encodeURIComponent(name) + (t === 'input' ? '' : '&tab=' + t) + KEEP_Q); } catch (e) {}
   }
   $('tabbar').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b && me) switchTab(b.getAttribute('data-tab')); });
 

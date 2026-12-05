@@ -1396,10 +1396,12 @@
     });
   }
 
+  // 送ったあとの「戻る」：ふだんはポータル、みんなの状況の締めチェックから開いたときは、みんなの状況（古い sieg-nav.js が残っていてもポータル）
+  function backItem() { var b = SiegNav.backTo ? SiegNav.backTo() : { label: 'ポータル', href: SiegNav.portalUrl }; return { label: b.label + 'へ戻る', href: b.href }; }
   // 送ったあと：どのツールも同じ形で知らせる（次にやることを並べる）
   function sentSheet(sub) {
     SiegNav.done({ title: '送信しました', sub: sub, next: [
-      { label: '続けて入力する', value: 'more' }, { label: '一覧を見る', value: 'list' }, { label: 'ポータルへ戻る', href: SiegNav.portalUrl }
+      { label: '続けて入力する', value: 'more' }, { label: '一覧を見る', value: 'list' }, backItem()
     ] }).then(function(v) { if (v === 'list') switchTab('confirm'); });
   }
   function showErr(el, msg) {
