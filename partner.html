@@ -222,6 +222,7 @@
   .total .v, .entry .a { font-family: var(--sg-num); font-weight: 700; }
   .total .v { font-size: 36px; }
   .entry .a { font-size: 20px; }
+  .old-link { display: inline-block; padding: 12px 8px; color: var(--sg-primary, #1e3a5f); font-weight: 600; }
 </style>
 </head>
 <body class="has-tabbar has-actionbar">
@@ -427,7 +428,7 @@
     var n = pickName();
     if (!n.short) {
       $('state').innerHTML = (n.asked ? esc(n.asked) + 'さんはこの画面を使いません。' : 'ポータルで名前を選んでから開いてください。')
-        + '<br><a href="' + OLD_PAGE + (n.asked ? '?staff=' + encodeURIComponent(n.asked) + '&old=1' : '') + '">前の稼働費入力はこちら</a>';
+        + '<br><a href="' + OLD_PAGE + (n.asked ? '?staff=' + encodeURIComponent(n.asked) + '&old=1' : '') + '" class="old-link">前の稼働費入力はこちら</a>';
       return;
     }
     name = n.short;
