@@ -864,7 +864,8 @@
       var d = new Date(), ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
       if (!R.commutePartnerApi || ym < from) return '';
     }
-    return 'partner.html?staff=' + encodeURIComponent(short);
+    var ymq = new URLSearchParams(location.search).get('ym') || '';   // ポータルが「先月がまだ」で開いたときの月
+    return 'partner.html?staff=' + encodeURIComponent(short) + (/^\d{4}-\d{2}$/.test(ymq) ? '&ym=' + ymq : '');
   }
 
   function startApp() {
