@@ -43,6 +43,8 @@
   .msg.ok { color: var(--sg-green); } .msg.ng { color: var(--sg-red); } .msg.info { color: var(--sg-mute); }
   .notice { border-radius: var(--sg-r-sm); padding: 12px 14px; font-size: 13px; line-height: 1.65; margin-bottom: 10px; background: var(--sg-amber-tint); color: var(--sg-ink2); }
   .notice b { color: var(--sg-ink); }
+  .notice-min { margin: -4px 0 10px; font-size: 12px; line-height: 1.6; color: var(--sg-mute); }
+  .notice-min a { color: var(--sg-blue); font-weight: 700; }
   .notice a { color: var(--sg-blue); font-weight: 700; }
   .notice.err { background: var(--sg-red-tint); color: var(--sg-red); }
 
@@ -499,6 +501,8 @@
       box.innerHTML = '<div class="notice"><b>' + ymLabel(me.from) + '分からこの画面で入力します。</b><br>'
         + ymLabel(prev) + '分までの入力・PDFは<a href="' + OLD_PAGE + '?staff=' + encodeURIComponent(name) + '&old=1">前の画面</a>で行ってください。'
         + (now < me.from ? '<br>今のうちに「自宅と場所」で自宅と稼働場所を登録しておけます。' : '') + '</div>';
+    } else if (me.from && now <= addMonth(me.from, 2)) {   // はじまって2か月は、小さい1行だけ残す
+      box.innerHTML = '<p class="notice-min">' + ymLabel(addMonth(me.from, -1)) + '分までは<a href="' + OLD_PAGE + '?staff=' + encodeURIComponent(name) + '&old=1">前の画面</a>で見られます</p>';
     } else box.innerHTML = '';
   }
 
