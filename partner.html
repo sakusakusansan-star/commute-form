@@ -656,7 +656,8 @@
     if (part.length === 1) return part[0].id;
     return mp && mp.address ? 'master:' + mp.name : '';
   }
-  function renderFromShift() {
+  function renderFromShift() { drawFromShift(); updateSaveButton(); }   // 下の帯の案内は、この欄が出ているかで変わる
+  function drawFromShift() {
     var el = $('from-shift'), days = missDays(true);
     // ホテル泊の日は、ふつうの日の候補があるときだけ一緒に出す（チェックは外しておく）
     var hdays = days.length ? missDays(true, true) : [], todo = days.length, hd = shiftHotel[ym] || {};
@@ -1045,7 +1046,7 @@
     b.disabled = !ok;
     // 押せないあいだは、ボタンの文字を「あと何をすればいいか」にする（sieg-nav.js が細い案内の1行に替える）
     b.textContent = saving ? '送信中…' : tooMany ? '領収書があるときは1日ずつ送ってください'
-      : !n ? '日付を選ぶと送信できます' : !routeReady() ? '稼働場所を選んでください' : !amountsOk() ? '金額を確かめてください' : !preview ? '距離を計算中…' : !initFresh ? '最新を確認中…'
+      : !n ? (document.querySelector('#from-shift:not([hidden]) .fs-row') ? '1日ずつ入れる日は、カレンダーで選んでください' : '日付を選ぶと送信できます') : !routeReady() ? '稼働場所を選んでください' : !amountsOk() ? '金額を確かめてください' : !preview ? '距離を計算中…' : !initFresh ? '最新を確認中…'
       : n + '日分を送信する・' + yen(dayTotal() * n) + (rcQueue.length ? '（領収書' + rcQueue.length + '枚）' : '');
   }
 
