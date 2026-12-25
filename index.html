@@ -975,7 +975,7 @@
     var wait = n && !initFresh;
     var est = normal && n ? estimateDay() : 0;
     if (!sendingNow) { b.disabled = !n || wait; b.textContent = wait ? '最新を確認中…' : (normal && n > 1 ? n + '日分を送信する' : '送信する') + (est ? '・約' + yenText(est * n) : ''); }
-    document.getElementById('action-hint').textContent = n ? '' : '日付を選ぶと送信できます';
+    document.getElementById('action-hint').textContent = n ? '' : normal && document.querySelector('#from-shift:not([hidden]) .fs-row') ? '1日ずつ入れる日は、カレンダーで選んでください' : '日付を選ぶと送信できます';
   }
 
   function switchType(type) {
@@ -1633,7 +1633,8 @@
     var part = placeList.filter(function(p) { var q = normPlace(p); return q && (q.indexOf(n) >= 0 || n.indexOf(q) >= 0); });
     return part.length === 1 ? part[0] : '';
   }
-  function renderFromShift() {
+  function renderFromShift() { drawFromShift(); syncSubmit(); }   // 下の帯の案内は、この欄が出ているかで変わる
+  function drawFromShift() {
     var el = document.getElementById('from-shift'), days = missDays(true);
     // ホテル泊の日は、ふつうの日の候補があるときだけ一緒に出す（チェックは外しておく）
     var hdays = days.length ? missDays(true, true) : [], todo = days.length;
