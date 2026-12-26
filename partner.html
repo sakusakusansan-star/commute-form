@@ -824,8 +824,12 @@
   });
 
   // ── 経路 ──
-  function placeOptions(sel) {
-    var html = '<option value="">稼働場所を選んでください</option>';
+  function placeOptions(sel, withHome) {   // withHome：経由地のとき、自宅も選べる（いったん帰って、また出た日）
+    var html = '<option value="">' + (withHome ? '経由地を選んでください' : '稼働場所を選んでください') + '</option>';
+    if (withHome) html += (me.homes || []).map(function (h) {
+      var v = homeStop(homePt(h));
+      return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(h.label) + '（いったん帰る）</option>';
+    }).join('');
     me.places.forEach(function (p) { html += '<option value="' + esc(p.id) + '"' + (p.id === sel ? ' selected' : '') + '>' + esc(p.name) + '</option>'; });
     return html + '<option value="__new">＋ 新しい場所を登録…</option>';
   }
@@ -873,13 +877,14 @@
   }
 
   // 出発・帰りを選ぶ：自宅（いつも・ほかの自宅）と、登録した場所（ホテルなど）
+  function homePt(h) { var m = mainHome(); return h.main || (m && h.id === m.id) ? '' : 'home:' + h.id; }   // その自宅の値（いつもの自宅は ''）
   function isHomePt(v) { return !v || v.indexOf('home:') === 0; }
   function ptOk(v) { return !v || (v.indexOf('home:') === 0 ? !!homeById(v.slice(5)) : me.places.some(function (p) { return p.id === v; })); }
   function homeRow(which) {
-    var cur = which === 'end' ? endHome : startHome, main = mainHome();
+    var cur = which === 'end' ? endHome : startHome;
     var label = which === 'end' ? '帰り' : '出発';
     var html = '<optgroup label="自宅">' + (me.homes || []).map(function (h) {
-      var v = h.main || (main && h.id === main.id) ? '' : 'home:' + h.id;
+      var v = homePt(h);
       return '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(h.label) + '（' + label + '）' + (h.main ? '・いつも' : '') + '</option>';
     }).join('');
     if (!(me.homes || []).length) html += '<option value=""' + (cur ? '' : ' selected') + '>自宅（' + label + '）</option>';
@@ -894,9 +899,10 @@
   function renderRoute() {
     if (!ptOk(startHome)) startHome = '';
     if (!ptOk(endHome)) endHome = '';
+    stops = stops.map(function (s) { return s.indexOf('home:') === 0 && !ptOk(s) ? '' : s; });   // 消した自宅
     var html = homeRow('start');
     stops.forEach(function (s, i) {
-      html += '<div class="stop"><span class="dot">' + (i + 1) + '</span><select data-i="' + i + '" aria-label="' + (i === 0 ? '稼働場所' : '経由地' + i) + '">' + placeOptions(s) + '</select>'
+      html += '<div class="stop"><span class="dot">' + (i + 1) + '</span><select data-i="' + i + '" aria-label="' + (i === 0 ? '稼働場所' : '経由地' + i) + '">' + placeOptions(s, i > 0) + '</select>'
         + (i > 0 ? '<button type="button" class="rm" data-rm="' + i + '" aria-label="この経由地を外す">×</button>' : '') + '</div>';
     });
     if (stops.length < (me.maxStops || 10) - 2) html += '<button type="button" class="btn add-stop" id="add-stop">＋ 経由地を追加</button>';
@@ -1014,7 +1020,8 @@
     clearTimeout(previewTimer);
     if (!me.homeSet) { drawCalc('先に「自宅と場所」で自宅を登録してください。', 'wait'); return; }
     if (!stops.every(function (s) { return !!s; })) { drawCalc('稼働場所を選ぶと、距離と金額がここに出ます。', 'wait'); return; }
-    if (!routeReady()) { drawCalc('同じ場所が続いています。経由地や出発・帰りを選び直してください。', 'err'); return; }
+    if (!routeReady()) { drawCalc(stops[stops.length - 1] === homeStop(endHome) && isHomePt(endHome) ? '自宅のあとに行った場所を「経由地を追加」で足してください。そのまま帰った日は、経由地の自宅は要りません。'
+      : '同じ場所が続いています。経由地や出発・帰りを選び直してください。', 'err'); return; }
     drawCalc('距離を計算しています…', 'wait');
     var seq = ++previewSeq, st = routeStops(), hw = highway;
     previewTimer = setTimeout(function () {
@@ -1188,7 +1195,9 @@
       missing.push(label); return '';
     }
     startHome = homeIdOf(e.stops[0]); endHome = homeIdOf(e.stops[e.stops.length - 1]);
-    stops = e.stops.slice(1, -1).map(function (n) {
+    stops = e.stops.slice(1, -1).map(function (n, i) {
+      var h = i > 0 && (me.homes || []).filter(function (x) { return x.label === n; })[0];
+      if (h) return homeStop(homePt(h));
       var p = me.places.filter(function (x) { return x.name === n; })[0];
       if (!p) missing.push(n);
       return p ? p.id : '';
@@ -1242,6 +1251,29 @@
   };
 
   // ── 住所さがし（自宅・場所で共通） ──
+  // 店の名前だけだと、Googleマップが見つけられないことがある（「ソフトバンク健軍」は0件、「ソフトバンク健軍 熊本」なら出る）。
+  // そのときは、自宅や登録した場所のある県の名前を足して、もう一度探す。「熊本県」だと県そのものが返るので「熊本」と足す
+  function nearPrefs() {
+    var out = [];
+    [me.homeMasked].concat((me.homes || []).map(function (h) { return h.masked; }), me.places.map(function (p) { return p.address; }), ['熊本県', '福岡県']).forEach(function (a) {
+      var m = String(a || '').match(/^(北海道|東京都|大阪府|京都府|.{2,3}県)/), n = m && m[1].replace(/[都府県]$/, '');
+      if (n && out.indexOf(n) < 0) out.push(n);
+    });
+    return out.slice(0, 3);
+  }
+  function tooWide(a) { return /^(北海道|東京都|京都府|大阪府|.{2,3}県)([^0-9０-９]*[市区])?$/.test(a); }   // 県や市だけでは距離を出せない
+  function searchNear(q) {   // → [住所]。番地まであり、足した県の中にあるものだけ
+    var ps = nearPrefs(), own = q.match(/^(.+?)[\s　]+(.{2,3})県$/);   // 「店の名前 熊本県」は、「熊本」にして探し直す
+    if (own) { q = own[1]; ps = [own[2]]; }
+    else if (ps.some(function (p) { return q.indexOf(p) >= 0; })) return Promise.resolve([]);
+    return Promise.all(ps.map(function (p) {
+      return call('searchAddress', { query: q + ' ' + p }, { retry: true }).then(function (l) {
+        return l.filter(function (a) { return a.indexOf(p) === 0 && /[0-9０-９]/.test(a); });
+      }).catch(function () { return []; });
+    })).then(function (ls) {
+      return [].concat.apply([], ls).filter(function (a, i, all) { return all.indexOf(a) === i; });
+    });
+  }
   function finder(box, placeholder, onPick) {
     box.innerHTML = '<div class="finder-row"><input type="search" placeholder="' + esc(placeholder) + '" enterkeyhint="search"><button type="button" class="btn sub">探す</button></div><ul class="cands"></ul><div class="msg"></div>';
     var input = box.querySelector('input'), btn = box.querySelector('.btn'), ul = box.querySelector('.cands'), msg = box.querySelector('.msg');
@@ -1249,9 +1281,15 @@
       var q = input.value.trim();
       if (!q) { setMsg(msg, '住所か店の名前を入れてください。', 'ng'); return; }
       btn.disabled = true; setMsg(msg, '探しています…', 'info'); ul.innerHTML = ''; onPick('');
+      var near = false;
       call('searchAddress', { query: q }, { retry: true }).then(function (list) {
-        if (!list.length) { setMsg(msg, '見つかりませんでした。市区町村から入れるか、店の名前に地名を足してください（例：イオン 大牟田）。', 'ng'); return; }
-        setMsg(msg, list.length > 1 ? '当てはまるものを選んでください。' : '合っていれば選んでください。', 'info');
+        list = list.filter(function (a) { return !tooWide(a); });
+        if (list.length) return list;
+        near = true;
+        return searchNear(q);
+      }).then(function (list) {
+        if (!list.length) { setMsg(msg, '見つかりませんでした。市区町村から入れるか、店の名前に地名を足してください（例：ソフトバンク健軍 熊本）。', 'ng'); return; }
+        setMsg(msg, near ? '県の名前を足して見つけました。店の住所と合っているか確かめて、選んでください。' : list.length > 1 ? '当てはまるものを選んでください。' : '合っていれば選んでください。', 'info');
         ul.innerHTML = list.map(function (a) { return '<li><button type="button" aria-pressed="false">' + esc(a) + '</button></li>'; }).join('');
       }).catch(function (e) { setMsg(msg, e.message, 'ng'); }).then(function () { btn.disabled = false; });
     }
