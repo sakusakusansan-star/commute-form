@@ -80,25 +80,56 @@
   .fshift h2 { font-size: 15px; font-weight: 900; margin: 0 0 2px; display: flex; align-items: center; justify-content: space-between; }
   .fshift h2 small { font-size: 12px; color: var(--sg-red); font-weight: 800; }
   .fshift p { font-size: 12.5px; color: var(--sg-mute); margin: 0 0 8px; line-height: 1.6; }
-  .fs-row { display: grid; grid-template-columns: auto 4.6em 1fr; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--sg-hair2); }
-  .fs-row:first-of-type { border-top: 0; }
+  .fs-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; padding: 8px 0 4px; border-top: 1px solid var(--sg-hair2); }
   .fs-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--sg-primary); }
-  .fs-row .d { font-size: 13.5px; font-weight: 800; }
-  .fs-row .d small { display: block; font-size: 11px; color: var(--sg-mute); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
-  .fs-row select { min-height: 42px; padding: 8px 10px; font-size: 14px; }
-  .fs-row.nomatch select { border-color: var(--sg-amber); }
+  .fs-b { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; min-width: 0; }
+  .fs-row .d { flex: 1 1 auto; font-size: 14.5px; font-weight: 800; line-height: 1.5; padding: 3px 0; overflow-wrap: anywhere; }
+  .fs-row .d b { font-weight: 800; margin-left: 4px; }
+  .fs-row .d small { font-size: 11.5px; color: var(--sg-mute); font-weight: 700; margin-left: 6px; }
   .fs-row .d small i { font-style: normal; color: var(--sg-amber); font-weight: 800; }
+  .fs-a { display: flex; gap: 16px; }
+  .fs-a button { border: 0; background: none; padding: 0; min-height: 36px; font-size: 12.5px; font-weight: 700; color: var(--sg-mute); white-space: nowrap; }
+  .fs-a button[data-one] { color: var(--sg-blue); }
+  .fs-sel { flex: 1 0 100%; padding: 2px 0 8px; }
+  .fs-sel[hidden] { display: none; }
+  .fs-row select { min-height: 44px; padding: 8px 40px 8px 12px; font-size: 16px; }
+  .fs-row.nomatch { background: var(--sg-amber-tint); margin: 0 -8px 6px; padding: 8px 8px 4px; border-radius: 12px; border-top: 0; }
+  .fs-row.nomatch .d small i { color: var(--sg-ink2); }
+  .fs-row input:disabled { opacity: .45; }
+  .fs-x { width: 22px; }
+  .fs-row.nomatch select { border-color: var(--sg-amber); background-color: var(--sg-surface); }
   .fshift p b { color: var(--sg-amber); }
   .fs-new { background: var(--sg-amber-tint); border-radius: 12px; padding: 10px 12px; margin: 0 0 8px; }
   .fs-new b { display: block; font-size: 13px; color: var(--sg-ink); }
-  .fs-new button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-top: 8px; padding: 6px 12px; border: 1px solid var(--sg-amber); border-radius: 10px; background: var(--sg-surface); color: var(--sg-ink); font-size: 14px; font-weight: 800; text-align: left; }
-  .fs-new button span { min-width: 0; overflow-wrap: anywhere; }
-  .fs-new button small { flex: none; font-size: 12px; color: var(--sg-mute); font-weight: 700; }
+  .fs-g { margin-top: 10px; }
+  .fs-g + .fs-g { padding-top: 10px; border-top: 1px solid var(--sg-hair); }
+  .fs-g p { font-size: 14.5px; font-weight: 800; color: var(--sg-ink); margin: 0 0 6px; overflow-wrap: anywhere; }
+  .fs-g p small { font-size: 12px; color: var(--sg-ink2); font-weight: 700; margin-left: 6px; white-space: nowrap; }
+  .fs-g .two { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fs-g button { flex: 1 1 120px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--sg-amber); border-radius: 10px; background: var(--sg-surface); color: var(--sg-ink); font-size: 14px; font-weight: 800; }
+  .fs-g select { margin-top: 8px; min-height: 44px; padding: 8px 40px 8px 12px; font-size: 16px; border-color: var(--sg-amber); background-color: var(--sg-surface); }
+  .fs-g select[hidden] { display: none; }
+  .fs-note { margin: 10px 0 0 !important; font-size: 13px; font-weight: 700; color: var(--sg-amber) !important; }
   .fs-send { width: 100%; margin-top: 10px; min-height: 48px; border: 0; border-radius: var(--sg-r-sm); background: var(--sg-primary); color: var(--sg-on-primary); font-size: 15px; font-weight: 800; }
   .fs-send:disabled { opacity: .45; }
   .fs-msg { font-size: 13px; margin-top: 8px; font-weight: 700; }
   .fs-msg.ok { color: var(--sg-green); } .fs-msg.ng { color: var(--sg-red); }
   .days-info { text-align: center; font-size: 13px; font-weight: 700; color: var(--sg-blue); margin-top: 8px; min-height: 18px; }
+
+  body.has-tabbar { padding-bottom: calc(24px + var(--sg-tabbar-h)); }   /* 下の帯が無いときも、いちばん下が下のタブに隠れないように */
+  /* 1日ずつ入れる：まとめて入れる欄が出ているあいだは、たたんでおく */
+  .one-box[hidden], .one-toggle[hidden], .one-head[hidden] { display: none; }
+  .one-toggle { width: 100%; margin-bottom: 10px; background: var(--sg-surface); color: var(--sg-blue); border: 1.5px dashed var(--sg-hair); }
+  .one-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 2px 8px; scroll-margin-top: 14px; outline: none; }
+  .one-head h2 { font-size: 18px; font-weight: 900; line-height: 1.4; }
+  .one-head div { display: flex; flex: none; gap: 6px; }
+  .one-head #one-date { color: var(--sg-blue); }
+  .one-head [hidden], #cal-card[hidden], #route[hidden], .rt-min[hidden], #route-tip[hidden] { display: none; }
+  .one-box.fit { min-height: calc(100vh - 38px - var(--sg-actionbar-h) - var(--sg-tabbar-h)); }   /* 見出しが画面のいちばん上まで来るように（上の「まとめて送る」と並んで見えないように） */
+  .rt-min { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rt-min b { font-size: 15px; font-weight: 800; line-height: 1.5; min-width: 0; overflow-wrap: anywhere; }
+  .rt-min button { flex: none; border: 0; background: none; color: var(--sg-blue); font-size: 13px; font-weight: 700; min-height: 40px; padding: 0 2px; }
+  .one-head button { flex: none; border: 0; background: none; color: var(--sg-mute); font-size: 13px; font-weight: 700; min-height: 40px; padding: 0 6px; }
 
   /* 経路 */
   .route { position: relative; padding-left: 4px; }
@@ -142,7 +173,22 @@
   .total .v { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; }
   .entry { border-left: 4px solid var(--sg-primary); background: var(--sg-sunk); border-radius: 0 12px 12px 0; padding: 12px 14px; margin-bottom: 8px; }
   .entry.via { border-left-color: var(--sg-amber); }
-  .entry .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  /* 押すと開く。閉じているときは日付・金額・経路だけ */
+  .entry { padding: 0; }
+  .en-h { display: block; width: 100%; border: 0; background: none; text-align: left; color: inherit; padding: 9px 12px 9px 14px; border-radius: 0 12px 12px 0; }
+  .en-h:focus-visible { outline: 2px solid var(--sg-blue); outline-offset: -2px; }
+  .en-h .top { display: flex; gap: 10px; align-items: center; }
+  .en-h .d { flex: 1; }
+  .en-h svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--sg-mute); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .en-h[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .entry .en-h .r { display: flex; gap: 8px; margin-top: 1px; font-size: 13px; }
+  .en-h .r span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .en-h .r small { flex: none; font-size: 12px; font-weight: 700; color: var(--sg-teal); }
+  .en-h[aria-expanded="true"] .r span { white-space: normal; }
+  .en-b { padding: 0 14px 12px; }
+  .en-b[hidden] { display: none; }
+  .en-need { padding: 0 14px 10px; }
+  .entry .en-need.acts { margin-top: 0; }
   .entry .d { font-size: 13px; font-weight: 900; color: var(--sg-blue); }
   .entry .a { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
   .entry .r { font-size: 13.5px; font-weight: 700; margin-top: 4px; line-height: 1.5; }
@@ -257,7 +303,10 @@
       <div class="isum" id="input-summary" hidden></div>
       <section class="fshift" id="from-shift" hidden></section>
 
-      <div class="card">
+      <button type="button" class="btn one-toggle" id="one-toggle" aria-controls="one-box" aria-expanded="false" hidden>＋ 1日ずつ入れる</button>
+      <div class="one-box" id="one-box">
+      <div class="one-head" id="one-head" tabindex="-1" hidden><h2 id="one-title"></h2><div><button type="button" id="one-date" aria-expanded="false" aria-controls="cal-card" hidden>日付を変える</button><button type="button" id="one-cancel">やめる</button></div></div>
+      <div class="card" id="cal-card">
         <div class="card-label"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg> 日付（同じ経路の日はまとめて選べます）</div>
         <div class="cal-dow"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span><span class="sun">日</span></div>
         <div class="cal-grid" id="cal"></div>
@@ -267,7 +316,8 @@
 
       <div class="card">
         <div class="card-label"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg> 経路</div>
-        <details class="hint sg-tip"><summary>ふだんは稼働場所を1つ選ぶだけ</summary><div>別の現場にも回った日は「経由地を追加」。ホテルから出た日・泊まった日は、<b>出発</b>や<b>帰り</b>でホテルを選べます。</div></details>
+        <div class="rt-min" id="rt-min" hidden><b id="rt-text"></b><button type="button" id="rt-open">経路を変える</button></div>
+        <details class="hint sg-tip" id="route-tip"><summary>ふだんは稼働場所を1つ選ぶだけ</summary><div>別の現場にも回った日は「経由地を追加」。ホテルから出た日・泊まった日は、<b>出発</b>や<b>帰り</b>でホテルを選べます。</div></details>
         <div class="route" id="route"></div>
       </div>
 
@@ -295,6 +345,7 @@
       </div>
 
       <div class="calc wait" id="calc">稼働場所を選ぶと、距離と金額がここに出ます。</div>
+      </div>
       <div class="msg" id="save-msg"></div>
     </section>
 
@@ -486,7 +537,7 @@
       initFresh = true;
       // 前回の内容と同じなら描き直さない（開きかけの入力欄を閉じないため）
       if (booted && JSON.stringify(d) === cachedJson) { me = d; updateSaveButton(); syncFs(); return; }
-      if (boot(d)) { month = null; loadMonth(); loadShift(); }
+      if (boot(d)) { month = null; monthFresh = false; loadMonth(); loadShift(); }
     }).catch(function (e) {
       $('state').hidden = false;
       $('state').innerHTML = GasClient.errorHtml(e, booted ? '最新の内容を読み込めませんでした' : '読み込めませんでした', 'もう一度読み込む');
@@ -533,24 +584,30 @@
   function changeMonth(n) {
     var next = addMonth(ym, n);
     if (next < minYm || next > maxYm) return;
-    ym = next; picked = {}; month = null;
+    ym = next; picked = {}; month = null; monthFresh = false; if (oneHead) { oneHead = ''; if (!formTouched) clearForm(); }
     renderMonthBars(); renderCal(); renderSummary(); renderFromShift(); updateCalc(); loadMonth(); loadShift();
   }
   Array.prototype.forEach.call(document.querySelectorAll('.m-prev'), function (b) { b.onclick = function () { changeMonth(-1); }; });
   Array.prototype.forEach.call(document.querySelectorAll('.m-next'), function (b) { b.onclick = function () { changeMonth(1); }; });
 
   function paintMonth() { renderCal(); renderList(); renderSummary(); renderFromShift(); }
+  // いま送った日。一覧を読み直すまで（読み直しに失敗しても）「まだ送っていない日」に戻さない。二重に送ると、高速代が0円で上書きされるため
+  var sent = {}, sentSeq = 0;
+  var monthFresh = false;        // 前回の内容（保存しておいた一覧）を出しているあいだは、まとめて送れない
+  function markSent(m, ds) { sentSeq++; ds.forEach(function (d) { sent[m + ':' + d] = true; }); }
   function loadMonth() {
-    var want = ym;
+    var want = ym, seq = sentSeq;
     // 前回の内容を出しているときは、灰色の枠に戻さない（裏で読んで置き換える）
     if (!month) $('entries').innerHTML = '<div class="sg-skel-wrap" aria-busy="true" aria-label="読み込み中"><div class="sg-skel card"></div><div class="sg-skel card"></div><div class="sg-skel card"></div></div>';
     return call('listMonth', { ym: want }, { retry: true }).then(function (d) {
       if (want !== ym) return;
-      month = d;
+      month = d; monthFresh = true;
+      if (seq === sentSeq) sent = {};
       if (want === ymOf(new Date())) SiegNav.cacheSet(ckey('month'), { ym: want, data: d });   // 次に開いたとき用（今月の分だけ）
       if (me) paintMonth();   // 基本情報より先に届いたら、基本情報が届いたときに描く
     }).catch(function (e) {
       if (want !== ym) return;
+      if (!monthFresh) { monthFresh = null; syncFs(); }
       $('entries').innerHTML = '<div class="empty" style="color:var(--sg-red)">読み込めませんでした：' + esc(e.message) + '</div>';
     });
   }
@@ -573,6 +630,8 @@
   // ── シフト（パートナー用シフト表の、日ごとの現場） ──
   var shifts = null;             // { '2026-11': { 4: 'イオン' } }
   var fsPick = {}, fsLast = null;
+  var fsGrp = {};                // 場所がまだの現場で「登録済みから選ぶ」を開いている
+  var fsOpen = {};               // 「場所を変える」を押して、選ぶ欄を出している日
   // 開いている月のシフトを読む（月ごとに1回）。シフト表を次の月に切り替えたあとの月は、GAS が「（保存）」のタブから返す。
   // 古い GAS は年月を見ずに「いまのシフト表の月」を返すので、返ってきた年月でしまう（その場合、ほかの月は候補が出ないだけ）
   var shiftAsked = {};
@@ -626,7 +685,7 @@
     if (ym > now) return [];
     var limit = ym < now ? 99 : t.getDate() - (withToday ? 0 : 1), f = filled();
     var hd = shiftHotel[ym] || {};
-    return Object.keys(sd).map(Number).filter(function (d) { return d <= limit && !f[d] && !!hd[d] === !!hotel; }).sort(function (a, b) { return a - b; });
+    return Object.keys(sd).map(Number).filter(function (d) { return d <= limit && !f[d] && !sent[ym + ':' + d] && !!hd[d] === !!hotel; }).sort(function (a, b) { return a - b; });
   }
   // シフトの現場の書き方 → 登録した稼働場所（そろっていれば。あいまいなら空＝選んでもらう）
   function normPlace(v) { return String(v || '').replace(/[\s　・･\-]/g, '').replace(/店$/, '').toLowerCase(); }
@@ -660,6 +719,11 @@
     if (part.length === 1) return part[0].id;
     return mp && mp.address ? 'master:' + mp.name : '';
   }
+  function placeName(id) {
+    if (id && id.indexOf('master:') === 0) return id.slice(7);
+    var p = me.places.filter(function (x) { return x.id === id; })[0];
+    return p ? p.name : '';
+  }
   function renderFromShift() { drawFromShift(); updateSaveButton(); }   // 下の帯の案内は、この欄が出ているかで変わる
   function drawFromShift() {
     var el = $('from-shift'), days = missDays(true);
@@ -672,29 +736,46 @@
     }
     var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5)), sd = shifts[ym];
     var past = missDays(false).length;   // きのうまでの分（ホームの「まだ○日」と同じ数え方）。きょうの分は分けて書く
-    var lack = {}, lackNames = [];       // 場所が決まらない現場 → 日数
+    var lack = {}, lackNames = [], lackDays = 0;   // 場所が決まらない現場 → 日数（書き方が少し違うだけなら同じ現場）
     days.forEach(function (d) {
       var p = fsPick[ym + ':' + d];
-      if (hd[d] || !sd[d] || (p ? p.place : matchPlace(sd[d]))) return;
-      if (!lack[sd[d]]) { lack[sd[d]] = 0; lackNames.push(sd[d]); }
-      lack[sd[d]]++;
+      if (hd[d] || (p ? p.place : matchPlace(sd[d]))) return;
+      if (!picked[d]) lackDays++;
+      var n = normPlace(sd[d]); if (!n) return;
+      if (!lack[n]) { lack[n] = 0; lackNames.push({ key: n, text: sd[d] }); }
+      lack[n]++;
     });
+    var plain = function (sel) { return me.places.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sel ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join(''); };
     var opts = function (sel, text) {
-      return '<option value="">場所を選ぶ…</option>' + me.places.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sel ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('')
+      return '<option value="">場所を選ぶ…</option>' + plain(sel)
         + (sel && sel.indexOf('master:') === 0 ? '<option value="' + esc(sel) + '" selected>' + esc(sel.slice(7)) + '（場所の一覧から）</option>' : '')
-        + '<option value="__new">＋ ' + (text ? '「' + esc(text) + '」' : '新しい場所') + 'を登録…</option>';
+        + '<option value="__new">＋ ' + (text ? '「' + esc(text) + '」' : '新しい場所') + 'を登録…</option>'
+        + (text && !matchPlace(text, true) && aliases()[normPlace(text)] ? '<option value="__reset">「' + esc(text) + '」の日をぜんぶ選び直す…</option>' : '');
     };
-    el.innerHTML = '<h2>シフトからまとめて入れる<small>' + (past ? 'まだ ' + past + '日' + (todo > past ? '・きょう' : '') : 'きょうの分') + '</small></h2>'
-      + '<p>自宅との往復・高速なしで入ります。高速・駐車場・経由地がある日はチェックを外して、下から入れてください。</p>'
-      + (lackNames.length ? '<div class="fs-new"><b>場所がまだ登録されていません。一度登録すると、次から自動で入ります</b>' + lackNames.map(function (t) {
-        return '<button type="button" data-fsnew="' + esc(t) + '"><span>＋「' + esc(t) + '」を登録</span><small>' + lack[t] + '日分 ›</small></button>';
+    el.innerHTML = '<h2>まだ送っていない日<small>' + (past ? past + '日' + (todo > past ? '・きょう' : '') : 'きょうの分') + '</small></h2>'
+      + (lackNames.length ? '<div class="fs-new"><b>場所がまだの現場があります。どちらかを選ぶと、同じ現場の日にまとめて入ります</b>' + lackNames.map(function (g, i) {
+        var o = !!fsGrp[g.key];
+        return '<div class="fs-g" role="group" aria-label="' + esc(g.text) + '"><p>' + esc(g.text) + '<small>' + lack[g.key] + '日分</small></p><div class="two"><button type="button" data-fsnew="' + esc(g.text) + '">新しく登録</button>'
+          + (me.places.length ? '<button type="button" data-fsold="' + esc(g.key) + '" aria-expanded="' + o + '" aria-controls="fs-g' + i + '">登録済みから選ぶ</button>' : '') + '</div>'
+          + '<select id="fs-g' + i + '" data-grp="' + esc(g.text) + '" aria-label="' + esc(g.text) + 'の場所"' + (o ? '' : ' hidden') + '><option value="">登録済みの場所を選ぶ…</option>' + plain('') + '</select></div>';
       }).join('') + '</div>' : '')
+      + '<p>チェックした日を、自宅との往復・高速なしでまとめて送ります。</p>'
       + days.map(function (d) {
         var k = ym + ':' + d, ht = !!hd[d], p = fsPick[k], mp = p ? p.place : matchPlace(sd[d]), on = p ? p.on : (!!mp && !ht);
-        return '<div class="fs-row' + (mp ? '' : ' nomatch') + (ht ? ' hotel' : '') + '"><input type="checkbox" data-d="' + d + '" aria-label="' + m + '月' + d + '日を入れる' + (ht ? '（ホテル泊）' : '') + '"' + (on ? ' checked' : '') + '>'
-          + '<span class="d">' + m + '/' + d + '（' + WEEK[new Date(y, m - 1, d).getDay()] + '）<small>' + (ht ? '<i>ホテル泊</i>' : esc(sd[d] || 'シフト')) + '</small></span>'
-          + '<select data-d="' + d + '" aria-label="' + m + '月' + d + '日の稼働場所">' + opts(mp, ht ? '' : sd[d]) + '</select></div>';
+        var day = m + '/' + d + '（' + WEEK[new Date(y, m - 1, d).getDay()] + '）', nm = placeName(mp), fix = !!mp && !ht;   // fix：場所が決まっている日（選ぶ欄は「場所を変える」を押したときだけ）
+        var shown = !fix || !!fsOpen[k];
+        // 下の欄で入力中の日は、まとめて送る分に入れない（二重に送らないように）
+        if (picked[d]) return '<div class="fs-row"><input type="checkbox" id="fs-c' + d + '" data-d="' + d + '" aria-label="' + m + '月' + d + '日は下で入力中" disabled><div class="fs-b"><label class="d" for="fs-c' + d + '">' + day + '<b>' + esc(nm || sd[d] || '') + '</b><small><i>下で入力中</i></small></label></div></div>';
+        // 場所がまだの日：場所は上で現場ごとに1回だけ決める
+        if (!mp && !ht && normPlace(sd[d])) return '<div class="fs-row nomatch"><span class="fs-x"></span><div class="fs-b"><div class="d">' + day + '<b>' + esc(sd[d]) + '</b><small><i>場所がまだです</i></small></div></div></div>';
+        return '<div class="fs-row' + (mp ? '' : ' nomatch') + (ht ? ' hotel' : '') + '"><input type="checkbox" id="fs-c' + d + '" data-d="' + d + '" aria-label="' + m + '月' + d + '日を入れる' + (ht ? '（ホテル泊）' : '') + '"' + (on && mp ? ' checked' : '') + (mp ? '' : ' disabled') + '>'
+          + '<div class="fs-b"><label class="d" for="fs-c' + d + '">' + day + (ht ? '<small><i>ホテル泊</i></small>'
+            : fix ? '<b>' + esc(nm) + '</b>' + (normPlace(nm) !== normPlace(sd[d]) && sd[d] ? '<small>シフト：' + esc(sd[d]) + '</small>' : '') : '<b>' + esc(sd[d] || 'シフト') + '</b><small><i>場所がまだです</i></small>') + '</label>'
+          + '<div class="fs-a">' + (fix ? '<button type="button" data-chg="' + d + '" aria-expanded="' + (shown ? 'true' : 'false') + '" aria-label="' + day + 'の場所を変える">場所を変える</button>' : '')
+          + '<button type="button" data-one="' + d + '" aria-label="' + day + 'は高速や駐車場がある（1日ずつ入れる）">高速や駐車場がある ›</button></div>'
+          + '<div class="fs-sel"' + (shown ? '' : ' hidden') + '><select data-d="' + d + '" aria-label="' + m + '月' + d + '日の稼働場所">' + opts(mp, ht ? '' : sd[d]) + '</select></div></div></div>';
       }).join('')
+      + (lackDays ? '<p class="fs-note">場所がまだの' + lackDays + '日は送られません</p>' : '')
       + '<button type="button" class="fs-send" id="fs-send"></button><div class="fs-msg' + (fsLast ? ' ' + fsLast.cls : '') + '" id="fs-msg" role="status">' + (fsLast ? esc(fsLast.text) : '') + '</div>';
     el.hidden = false;
     fsLast = null;
@@ -704,18 +785,26 @@
     var out = [];
     Array.prototype.forEach.call(document.querySelectorAll('#from-shift .fs-row'), function (r) {
       var c = r.querySelector('input'), sel = r.querySelector('select');
-      if (c.checked) out.push({ day: Number(c.getAttribute('data-d')), place: sel.value });
+      if (c && c.checked && !c.disabled && sel) out.push({ day: Number(c.getAttribute('data-d')), place: sel.value });
     });
     return out;
   }
   function syncFs() {
     var b = $('fs-send'); if (!b) return;
     var rows = fsRows(), lack = rows.filter(function (r) { return !r.place; }).length;
-    b.disabled = !rows.length || lack > 0 || saving || !initFresh;
-    b.textContent = !rows.length ? '入れる日にチェックしてください' : lack ? '場所を選んでください（' + lack + '日）' : !initFresh ? '最新を確認中…' : 'まとめて送る（' + rows.length + '日）';
+    b.disabled = !rows.length || lack > 0 || saving || !initFresh || !monthFresh;
+    b.textContent = !rows.length ? (document.querySelector('#from-shift .fs-row input:not(:disabled)') ? '入れる日にチェックしてください' : '送れる日がありません') : monthFresh === null ? '読み込めませんでした。開き直してください' : lack ? '場所を選んでください（' + lack + '日）' : !initFresh || !monthFresh ? '最新を確認中…' : 'まとめて送る（' + rows.length + '日）';
   }
   $('from-shift').addEventListener('change', function (ev) {
-    var t = ev.target, d = Number(t.getAttribute('data-d')); if (!d) return;
+    var t = ev.target, d = Number(t.getAttribute('data-d')), gt = t.getAttribute('data-grp');
+    if (gt && t.value) {   // 場所がまだの現場：選んだ場所を覚えて、同じ現場の日にまとめて入れる
+      learnPlace(gt, t.value); fsForget(gt); delete fsGrp[normPlace(gt)];
+      fsLast = { cls: 'ok', text: '「' + gt + '」の日に「' + placeName(t.value) + '」を入れました' };
+      renderFromShift();
+      var nx = document.querySelector('#from-shift [data-fsnew]') || $('fs-send'); if (nx) nx.focus({ preventScroll: true });
+      return;
+    }
+    if (!d) return;
     var row = t.closest('.fs-row'), c = row.querySelector('input'), sel = row.querySelector('select');
     var text = (shifts && shifts[ym] || {})[d] || '', hotel = !!(shiftHotel[ym] || {})[d];
     if (sel.value === '__new') {   // その場で登録する（選んでいた場所に戻しておく）
@@ -724,25 +813,47 @@
       openShiftPlace(hotel ? '' : text, d);
       return;
     }
-    if (t.tagName === 'SELECT' && sel.value) c.checked = true;
-    fsPick[ym + ':' + d] = { on: c.checked, place: sel.value };
-    // 自動では決まらない現場で場所を選んだら覚えて、同じ現場のほかの日にも入れる
-    if (t.tagName === 'SELECT' && sel.value && text && !hotel && !matchPlace(text, true)) {
-      learnPlace(text, sel.value); fsForget(text); renderFromShift();
-      var again = document.querySelector('#from-shift select[data-d="' + d + '"]'); if (again) again.focus({ preventScroll: true });
+    if (sel.value === '__reset') {   // 別の場所をまとめて入れてしまったとき：覚えた場所を忘れて、上で選び直す
+      var al = aliases(), gone = al[normPlace(text)]; delete al[normPlace(text)]; SiegNav.cacheSet(ckey('alias'), al);
+      Object.keys(shifts[ym]).forEach(function (x) { var k = ym + ':' + x; if (normPlace(shifts[ym][x]) === normPlace(text) && fsPick[k] && fsPick[k].place === gone) delete fsPick[k]; });
+      delete fsOpen[ym + ':' + d]; delete fsPick[ym + ':' + d]; renderFromShift();
+      var top = document.querySelector('#from-shift [data-fsnew]'); if (top) { top.focus({ preventScroll: true }); top.scrollIntoView({ block: 'center' }); }
       return;
     }
-    row.classList.toggle('nomatch', !sel.value);
+    if (t.tagName === 'SELECT' && sel.value) c.checked = true;
+    fsPick[ym + ':' + d] = { on: c.checked, place: sel.value };
+    // 1日だけの変更は、その日だけ（覚えない。ほかの日は変わらない）
+    if (t.tagName === 'SELECT') {   // 選んだら欄をしまって、文字だけに戻す
+      delete fsOpen[ym + ':' + d]; renderFromShift();
+      var back = document.querySelector('#from-shift [data-chg="' + d + '"]') || document.querySelector('#from-shift select[data-d="' + d + '"]');
+      if (back) back.focus({ preventScroll: true });
+      return;
+    }
     syncFs();
   });
   $('from-shift').addEventListener('click', function (ev) {
     if (ev.target.closest('#fs-send')) { sendFromShift(); return; }
+    var ch = ev.target.closest('[data-chg]'), on = ev.target.closest('[data-one]');
+    if (ch) {
+      var cd = ch.getAttribute('data-chg'), box = ch.closest('.fs-row').querySelector('.fs-sel');
+      box.hidden = !box.hidden; fsOpen[ym + ':' + cd] = !box.hidden; ch.setAttribute('aria-expanded', box.hidden ? 'false' : 'true');
+      if (!box.hidden) box.querySelector('select').focus({ preventScroll: true });
+      return;
+    }
+    if (on) { openOneDay(Number(on.getAttribute('data-one')), on.closest('.fs-row').querySelector('select').value); return; }
+    var od = ev.target.closest('[data-fsold]');
+    if (od) {
+      var gs = od.closest('.fs-g').querySelector('select'), gk = od.getAttribute('data-fsold');
+      gs.hidden = !gs.hidden; fsGrp[gk] = !gs.hidden; od.setAttribute('aria-expanded', gs.hidden ? 'false' : 'true');
+      if (!gs.hidden) gs.focus({ preventScroll: true });
+      return;
+    }
     var nw = ev.target.closest('[data-fsnew]'); if (nw) openShiftPlace(nw.getAttribute('data-fsnew'), 0);
   });
   // 同じ現場で、まだ場所を選んでいない日の「選んでいない」を忘れる（覚えた場所が入るように）
   function fsForget(text) {
     var sd = (shifts && shifts[ym]) || {};
-    Object.keys(sd).forEach(function (d) { var k = ym + ':' + d; if (sd[d] === text && fsPick[k] && !fsPick[k].place) delete fsPick[k]; });
+    Object.keys(sd).forEach(function (d) { var k = ym + ':' + d; if (normPlace(sd[d]) === normPlace(text) && fsPick[k] && !fsPick[k].place) delete fsPick[k]; });
   }
   // シフトの現場の名前を入れた状態で「場所を登録」を開く。day は、その日だけに入れるとき（現場の名前が無い日・ホテル泊の日）
   function openShiftPlace(text, day) {
@@ -758,6 +869,13 @@
       }
       closeSheet(); renderFromShift();
     }, closeSheet, text);
+  }
+  function readPlacesAgain() {
+    call('init', {}, { retry: true }).then(function (d) {
+      me = d; SiegNav.cacheSet(ckey('init'), d);
+      stops = stops.map(function (s) { var p = s.indexOf('master:') === 0 && me.places.filter(function (x) { return x.name === s.slice(7); })[0]; return p ? p.id : s; });
+      renderPlaces(); renderRoute(); renderFromShift();
+    }).catch(function () {});
   }
   // 同じ場所の日をまとめて1回ずつ送る（自宅 → 場所 → 自宅、高速なし）。途中で失敗したら、送れた分だけ外して残りを出す
   function sendFromShift() {
@@ -775,7 +893,7 @@
         return call('saveDays', {
           dates: ds.map(function (d) { return want + '-' + String(d).padStart(2, '0'); }),
           stops: ['home', pid, 'home'], highway: false, toll: 0, parking: 0, note: ''
-        }, { retry: true, timeoutMs: 60000 }).then(function (d) { done += d.saved; ds.forEach(function (x) { delete fsPick[want + ':' + x]; }); });
+        }, { retry: true, timeoutMs: 60000 }).then(function (d) { done += d.saved; markSent(want, ds); ds.forEach(function (x) { delete fsPick[want + ':' + x]; }); });
       });
     }, Promise.resolve()).then(function () {
       fsLast = { cls: 'ok', text: '✅ ' + done + '日分を入れました' };
@@ -785,13 +903,91 @@
     }).then(function () {
       saving = false; updateSaveButton();
       msg.className = 'fs-msg ' + fsLast.cls; msg.textContent = fsLast.text;
-      if (want === ym) loadMonth(); else fsLast = null;
+      if (want === ym) { var keep = fsLast; renderFromShift(); fsLast = keep; loadMonth(); } else fsLast = null;   // 送れた日は、読み直しを待たずに外す
       // 場所の一覧から入れた場所は、GAS が自分の場所に足している。自分の場所を読み直す
       if (rows.some(function (r) { return String(r.place).indexOf('master:') === 0; })) {
-        call('init', {}, { retry: true }).then(function (d) { me = d; SiegNav.cacheSet(ckey('init'), d); renderPlaces(); renderRoute(); renderFromShift(); }).catch(function () {});
+        readPlacesAgain();
       }
     });
   }
+
+  // ── 1日ずつ入れる欄（カレンダーから備考まで） ──
+  // まとめて入れる欄が出ているあいだは、たたんでおく。入力の途中・「直す」のときは開いたまま（たたんでも中身は消さない）
+  var oneOpen = false;           // 「＋ 1日ずつ入れる」で開いた
+  var oneHead = '';              // 見出し：'' なし・'new'（その日の入力）・'edit'（直す）
+  var formTouched = false;       // 自分で何か変えた
+  var calOpen = false, routeOpen = false;   // 「高速や駐車場がある」で開いたとき、「日付を変える」「経路を変える」を押した
+  function routeText() {
+    var nm = function (v) { var h = !v || v === 'home' ? mainHome() : v.indexOf('home:') === 0 ? homeById(v.slice(5)) : null; return h ? h.label : placeName(v); };
+    return [startHome].concat(stops, [endHome]).map(nm).join(' → ');
+  }
+  function bulkOn() { return !!document.querySelector('#from-shift:not([hidden]) .fs-row'); }
+  function inProgress() { return formTouched || (!oneHead && Object.keys(picked).length > 0); }
+  function syncOne() {
+    if (!me) return;
+    var bulk = bulkOn(), days = Object.keys(picked).map(Number), busy = !!oneHead || inProgress() || $('one-box').contains(document.activeElement);
+    var open = !bulk || busy || oneOpen, tg = $('one-toggle');
+    $('one-box').hidden = !open;
+    tg.hidden = !bulk || !!oneHead;
+    tg.disabled = busy && !oneHead;   // 入力の途中は、とじられない（場所はそのまま。押している指の下が動かないように）
+    tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+    tg.textContent = tg.disabled ? '1日ずつ入れる（入力の途中）' : open ? '− 1日ずつ入れる欄をとじる' : '＋ 1日ずつ入れる';
+    $('one-head').hidden = !oneHead;
+    if (oneHead) $('one-title').textContent = days.length === 1 ? dayText(ym + '-' + String(days[0]).padStart(2, '0')) + (oneHead === 'edit' ? ' を直す' : ' の入力')
+      : days.length ? days.length + '日分の入力' : '日付を選んでください';
+    // 「高速や駐車場がある」で開いたときは、日も場所も決まっているので、カレンダーと経路は短くしておく
+    var one = oneHead === 'new' && days.length === 1, cOpen = !one || calOpen, rOpen;
+    if (oneHead === 'new' && !routeReady()) routeOpen = true;
+    rOpen = oneHead !== 'new' || routeOpen;
+    $('one-box').classList.toggle('fit', oneHead === 'new');
+    $('cal-card').hidden = !cOpen;
+    $('one-date').hidden = !one; $('one-date').setAttribute('aria-expanded', cOpen ? 'true' : 'false'); $('one-date').textContent = cOpen ? '日付をとじる' : '日付を変える';
+    $('route').hidden = $('route-tip').hidden = !rOpen; $('rt-min').hidden = rOpen;
+    if (!rOpen) $('rt-text').textContent = routeText();
+    var bar = $('page-input').classList.contains('active') && open;   // 欄をたたんでいるあいだは、下の帯も出さない
+    $('actionbar').hidden = !bar;
+    document.body.classList.toggle('has-actionbar', bar);
+  }
+  function showOne() {
+    syncOne();
+    var el = $('one-head'), calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  }
+  function clearForm() {
+    stops = ['']; startHome = ''; endHome = ''; rcQueue = []; formTouched = false;
+    $('toll').value = ''; $('parking').value = ''; $('note').value = '';
+    setHighway(false); setMsg('save-msg', '');
+  }
+  // 入力の途中のものがあれば、消す前に聞く
+  function okToReplace(what) {
+    return inProgress() ? SiegNav.confirm('入力の途中の内容は消えます。', { title: '入力をやめて、' + what, ok: 'はい', cancel: 'いいえ' }) : Promise.resolve(true);
+  }
+  // まとめて入れる欄の「高速や駐車場がある」：その日をまとめて送る分から外して、日付と場所を入れた状態で開く
+  function openOneDay(d, place) {
+    var want = ym;
+    okToReplace(Number(ym.slice(5)) + '/' + d + ' を開きますか？').then(function (yes) {
+      if (!yes || want !== ym) return;
+      clearForm();
+      picked = {}; picked[d] = true; stops = [place || '']; oneHead = 'new';
+      calOpen = false; routeOpen = !place || !!(shiftHotel[ym] || {})[d];   // ホテル泊の日は、出発・帰りを選ぶことが多いので経路を出しておく
+      renderFromShift(); renderRoute(); renderCal(); updateCalc(); autoHotel(); showOne();
+    });
+  }
+  $('one-toggle').onclick = function () { oneOpen = !oneOpen; syncOne(); };
+  $('one-date').onclick = function () { calOpen = !calOpen; syncOne(); };
+  $('rt-open').onclick = function () { routeOpen = true; syncOne(); var s = $('route').querySelector('select[data-i]'); if (s) s.focus({ preventScroll: true }); };
+  $('one-cancel').onclick = function () {
+    okToReplace('とじますか？').then(function (yes) {
+      if (!yes) return;
+      picked = {}; oneHead = ''; oneOpen = false; clearForm();
+      if (document.activeElement) document.activeElement.blur();
+      renderFromShift(); renderRoute(); renderCal(); updateCalc();
+      window.scrollTo(0, 0);
+    });
+  };
+  ['input', 'change'].forEach(function (t) { $('one-box').addEventListener(t, function () { formTouched = true; syncOne(); }, true); });
+  $('one-box').addEventListener('click', function (e) { if (e.target.closest('.seg button, .add-stop, .rm')) formTouched = true; }, true);
 
   // ── カレンダー ──
   function renderCal() {
@@ -818,9 +1014,11 @@
   $('cal').addEventListener('click', function (e) {
     var b = e.target.closest('.cal-day'); if (!b) return;
     var d = Number(b.getAttribute('data-d'));
+    if (oneHead) formTouched = true;
     if (picked[d]) delete picked[d]; else picked[d] = true;
     setMsg('save-msg', '');
-    renderCal(); updateCalc(); autoHotel();
+    if (oneHead === 'new') calOpen = true;
+    renderFromShift(); renderCal(); updateCalc(); autoHotel();
   });
 
   // ── 経路 ──
@@ -831,6 +1029,7 @@
       return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(h.label) + '（いったん帰る）</option>';
     }).join('');
     me.places.forEach(function (p) { html += '<option value="' + esc(p.id) + '"' + (p.id === sel ? ' selected' : '') + '>' + esc(p.name) + '</option>'; });
+    if (sel && sel.indexOf('master:') === 0) html += '<option value="' + esc(sel) + '" selected>' + esc(sel.slice(7)) + '（場所の一覧から）</option>';
     return html + '<option value="__new">＋ 新しい場所を登録…</option>';
   }
   function homeById(id) { return (me.homes || []).filter(function (h) { return h.id === id; })[0] || null; }
@@ -1051,13 +1250,14 @@
   function dayTotal() { return preview ? preview.gas + (highway ? amount('toll') || 0 : 0) + (amount('parking') || 0) : 0; }
 
   function updateSaveButton() {
+    syncOne(); syncFs();   // 1日ずつを送り終えたら、まとめて送るボタンも押せるように戻す
     var n = Object.keys(picked).length, b = $('btn-save');
     var tooMany = rcQueue.length > 0 && n > 1;
     var ok = !!preview && n > 0 && routeReady() && amountsOk() && !saving && !tooMany && initFresh;
     b.disabled = !ok;
     // 押せないあいだは、ボタンの文字を「あと何をすればいいか」にする（sieg-nav.js が細い案内の1行に替える）
     b.textContent = saving ? '送信中…' : tooMany ? '領収書があるときは1日ずつ送ってください'
-      : !n ? (document.querySelector('#from-shift:not([hidden]) .fs-row') ? '1日ずつ入れる日は、カレンダーで選んでください' : '日付を選ぶと送信できます') : !routeReady() ? '稼働場所を選んでください' : !amountsOk() ? '金額を確かめてください' : !preview ? '距離を計算中…' : !initFresh ? '最新を確認中…'
+      : !n ? (bulkOn() ? '1日ずつ入れる日は、カレンダーで選んでください' : '日付を選ぶと送信できます') : !routeReady() ? '稼働場所を選んでください' : !amountsOk() ? '金額を確かめてください' : !preview ? '距離を計算中…' : !initFresh ? '最新を確認中…'
       : n + '日分を送信する・' + yen(dayTotal() * n) + (rcQueue.length ? '（領収書' + rcQueue.length + '枚）' : '');
   }
 
@@ -1081,7 +1281,10 @@
     }, { retry: true, timeoutMs: 60000 }).then(function (d) {
       var msg = '✅ ' + d.saved + '日分を送信しました（' + d.route.text + '）';
       var date = ym + '-' + String(days[0]).padStart(2, '0'), items = rcQueue.slice();
-      picked = {}; $('note').value = '';
+      markSent(date.slice(0, 7), days);
+      picked = {}; $('note').value = ''; oneHead = ''; oneOpen = false; formTouched = false;
+      renderFromShift();
+      if (stops.some(function (s) { return s.indexOf('master:') === 0; })) readPlacesAgain();   // GAS が自分の場所に足している
       setMsg('save-msg', msg, 'ok');
       return uploadAll(items, {
         at: function () { return { date: date }; },
@@ -1091,7 +1294,7 @@
         // 送ったあと：どのツールも同じ形で知らせる（次にやることを並べる）
         SiegNav.done({ title: '送信しました', sub: d.saved + '日分　' + d.route.text + (items.length ? '\n領収書' + items.length + '枚も保存しました' : ''), next: [
           { label: '続けて入力する', value: 'more' }, { label: '一覧を見る', value: 'list' }, backItem()
-        ] }).then(function (v) { if (v === 'list') switchTab('list'); });
+        ] }).then(function (v) { if (v === 'list') switchTab('list'); else if (v === 'more' && bulkOn()) window.scrollTo(0, 0); });
       }, function (e) {
         setMsg('save-msg', '入力は送信しました。' + e.message + '　「一覧・提出」のその日から足し直せます。', 'ng');
       }).then(function () {
@@ -1104,6 +1307,7 @@
   }
 
   // ── 一覧 ──
+  var enOpen = {};               // 開いている行
   function renderList() {
     var t = month.totals;
     $('tot-v').textContent = yen(t.total);
@@ -1120,13 +1324,16 @@
       var extra = [km(e.km) + (e.highway ? '（高速）' : ''), 'ガソリン代 ' + yen(e.gas)];
       if (e.toll) extra.push('高速代 ' + yen(e.toll));
       if (e.parking) extra.push('駐車場代 ' + yen(e.parking));
-      return '<div class="entry' + (e.stops.length > 3 ? ' via' : '') + '"><div class="top"><span class="d">' + esc(dayText(e.date)) + '</span><span class="a">' + yen(e.total) + '</span></div>'
-        + '<div class="r">' + esc(e.text) + '</div><div class="x">' + esc(extra.join('・')) + (e.note ? '<br>' + esc(e.note) : '') + '</div>'
+      var has = {}; rc.forEach(function (x) { has[x.kind === 'toll' ? 'toll' : 'parking'] = true; });
+      var add = function (kind, amt) { return amt ? '<button type="button" class="btn add" data-radd="' + kind + '" data-date="' + esc(e.date) + '">＋ ' + (kind === 'toll' ? '高速' : '駐車場') + 'の領収書</button>' : ''; };
+      var need = (has.parking ? '' : add('parking', e.parking)) + (has.toll ? '' : add('toll', e.toll));   // まだ付いていないものは、閉じていても見える
+      var more = (has.parking ? add('parking', e.parking) : '') + (has.toll ? add('toll', e.toll) : ''), open = !!enOpen[e.id];
+      return '<div class="entry' + (e.stops.length > 3 ? ' via' : '') + '"><button type="button" class="en-h" data-open="' + esc(e.id) + '" aria-expanded="' + open + '" aria-controls="en-' + esc(e.id) + '"><span class="top"><span class="d">' + esc(dayText(e.date)) + '</span><span class="a">' + yen(e.total) + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>'
+        + '<span class="r"><span>' + esc(e.text) + '</span>' + (rc.length ? '<small>領収書' + rc.length + '枚</small>' : '') + '</span></button>'
+        + '<div class="en-b" id="en-' + esc(e.id) + '"' + (open ? '' : ' hidden') + '><div class="x" style="margin-top:0">' + esc(extra.join('・')) + (e.note ? '<br>' + esc(e.note) : '') + '</div>'
         + (rc.length ? '<ul class="rc-mini">' + rc.map(function (f) { return miniLi(f); }).join('') + '</ul>' : '')
-        + '<div class="acts"><button type="button" class="btn sub" data-edit="' + esc(e.id) + '">直す</button><button type="button" class="btn danger" data-del="' + esc(e.id) + '">消す</button>'
-        + (e.parking ? '<button type="button" class="btn add" data-radd="parking" data-date="' + esc(e.date) + '">＋ 駐車場の領収書</button>' : '')
-        + (e.toll ? '<button type="button" class="btn add" data-radd="toll" data-date="' + esc(e.date) + '">＋ 高速の領収書</button>' : '')
-        + '</div></div>';
+        + '<div class="acts"><button type="button" class="btn sub" data-edit="' + esc(e.id) + '">直す</button><button type="button" class="btn danger" data-del="' + esc(e.id) + '">消す</button>' + more + '</div></div>'
+        + (need ? '<div class="acts en-need">' + need + '</div>' : '') + '</div>';
     }).join('') + orphanHtml;
   }
   function sizeText(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + 'KB' : (n / 1048576).toFixed(1) + 'MB'; }
@@ -1168,6 +1375,12 @@
   $('etc-add').addEventListener('change', function () { addNow($('etc-add'), 'ETC', { ym: ym }, 'etc-msg'); });
   $('entries').addEventListener('click', function (ev) {
     var fd = ev.target.closest('[data-fdel]'), ra = ev.target.closest('[data-radd]');
+    var op = ev.target.closest('[data-open]');
+    if (op) {
+      var oid = op.getAttribute('data-open'), body = op.closest('.entry').querySelector('.en-b');
+      body.hidden = !body.hidden; enOpen[oid] = !body.hidden; op.setAttribute('aria-expanded', body.hidden ? 'false' : 'true');
+      return;
+    }
     if (fd) { deleteFile(fd.getAttribute('data-fdel'), fd); return; }
     if (ra) { later = { kind: ra.getAttribute('data-radd'), date: ra.getAttribute('data-date') }; setMsg('list-msg', ''); $('rc-later').click(); return; }
     var ed = ev.target.closest('[data-edit]'), dl = ev.target.closest('[data-del]');
@@ -1177,14 +1390,18 @@
     if (dl) {
       // 行をすぐ隠して「元に戻す」を出す。押されなければ5秒後に消す
       var keep = (month.files || []).some(function (f) { return f.date === e.date; });
-      SiegNav.undoable({
+      SiegNav.confirm(yen(e.total) + '　' + e.text + (keep ? '\n領収書は残ります。' : ''), { title: dayText(e.date) + ' の稼働費を消しますか？', ok: '消す', danger: true }).then(function (yes) { if (yes) SiegNav.undoable({
         text: dayText(e.date) + ' を消しました' + (keep ? '（領収書は残ります）' : ''), rows: dl.closest('.entry'),
         commit: function () { return call('deleteEntry', { id: id }); },
         onDone: loadMonth
-      });
+      }); });
       return;
     }
-    // 直す：入力画面にその日の内容を入れる（場所は今の一覧から名前で探す）
+    okToReplace(dayText(e.date) + ' を直しますか？').then(function (yes) { if (yes) editEntry(e); });
+  });
+  // 直す：入力画面にその日の内容を入れる（場所は今の一覧から名前で探す）
+  function editEntry(e) {
+    rcQueue = []; oneHead = 'edit'; formTouched = false;
     picked = {}; picked[Number(e.date.slice(8))] = true;
     var missing = [];
     function homeIdOf(label) {   // 出発・帰り：自宅の名前なら自宅、場所の名前ならその場所
@@ -1208,8 +1425,8 @@
     setHighway(e.highway);
     renderRoute(); renderCal(); updateCalc();
     setMsg('save-msg', missing.length ? '「' + missing.join('」「') + '」は今の場所の一覧にないので、選び直してください。' : dayText(e.date) + ' の内容を入れました。直して送信すると上書きします。', missing.length ? 'ng' : 'info');
-    window.scrollTo(0, 0);
-  });
+    renderFromShift(); showOne();
+  }
 
   // ── 添付の読み込みと PDF ──
   var ATT_MAX_SIDE = 2000, ATT_Q = 0.85, ATT_MAX_BYTES = 10 * 1024 * 1024;
@@ -1473,8 +1690,7 @@
       $('page-' + k).classList.toggle('active', k === t);
       $('tab-' + k).setAttribute('aria-selected', k === t ? 'true' : 'false');
     });
-    $('actionbar').hidden = t !== 'input';
-    document.body.classList.toggle('has-actionbar', t === 'input');
+    syncOne();
     try { history.replaceState(null, '', location.pathname + '?staff=' + encodeURIComponent(name) + (t === 'input' ? '' : '&tab=' + t) + KEEP_Q); } catch (e) {}
   }
   $('tabbar').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b && me) switchTab(b.getAttribute('data-tab')); });
